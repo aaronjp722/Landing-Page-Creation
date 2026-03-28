@@ -380,12 +380,12 @@ hr{
       <h3 style="margin-bottom:12px;">Sections</h3>
       <label class="label">Add Section Type</label>
       <select id="newSectionType">
-        <option value="hero">hero</option>
-        <option value="product_explanation">product_explanation</option>
-        <option value="before_after">before_after</option>
-        <option value="comparison">comparison</option>
-        <option value="reviews">reviews</option>
-        <option value="offer">offer</option>
+        <option value="hero">Hero</option>
+        <option value="product_explanation">Promise</option>
+        <option value="before_after">Product</option>
+        <option value="comparison">Comparison</option>
+        <option value="reviews">Testimonial</option>
+        <option value="offer">Offer</option>
       </select>
       <button class="btn" onclick="addSection()">+ Add Section</button>
       <hr>
@@ -399,12 +399,12 @@ hr{
 
       <label class="label">Section Type</label>
       <select id="editSectionType">
-        <option value="hero">hero</option>
-        <option value="product_explanation">product_explanation</option>
-        <option value="before_after">before_after</option>
-        <option value="comparison">comparison</option>
-        <option value="reviews">reviews</option>
-        <option value="offer">offer</option>
+        <option value="hero">Hero</option>
+        <option value="product_explanation">Promise</option>
+        <option value="before_after">Product</option>
+        <option value="comparison">Comparison</option>
+        <option value="reviews">Testimonial</option>
+        <option value="offer">Offer</option>
       </select>
 
       <label class="label">Dynamic Fields (All DB Columns)</label>
@@ -581,6 +581,18 @@ function toSlug(value){
 
 function buildFullUrl(slug){
   return PAGE_BASE_URL + (slug || "");
+}
+
+function formatSectionLabel(value){
+  const labels = {
+    hero: "Hero",
+    product_explanation: "Promise",
+    before_after: "Product",
+    comparison: "Comparison",
+    reviews: "Testimonial",
+    offer: "Offer"
+  };
+  return labels[value] || value || "";
 }
 
 function updateUrlPreview(){
@@ -816,7 +828,7 @@ function renderSectionsList(){
     <div class="section-card">
       <div class="section-top">
         <div>
-          <div class="section-type">${escapeHtml(s.section_type || "")}</div>
+          <div class="section-type">${escapeHtml(formatSectionLabel(s.section_type || ""))}</div>
           <div class="section-meta">Order: ${s.order_index || 0}</div>
         </div>
         <div class="mini-actions">
@@ -833,7 +845,7 @@ function renderSectionDropdown(){
   const select = document.getElementById("sectionSelect");
   select.innerHTML = sections.map(s => `
     <option value="${s.id}">
-      ${s.order_index}. ${s.section_type}
+      ${s.order_index}. ${formatSectionLabel(s.section_type)}
     </option>
   `).join("");
 }
