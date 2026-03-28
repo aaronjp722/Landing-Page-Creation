@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Landing Page CMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:Inter,sans-serif;
+  margin:0;
+  background:#f1f5f9;
+  color:#0f172a;
+}
+.wrap{
+  display:flex;
+  min-height:100vh;
+}
+.sidebar{
+  width:430px;
+  background:#fff;
+  border-right:1px solid #e2e8f0;
+  padding:20px;
+  overflow:auto;
+}
+.preview{
+  flex:1;
+  overflow:auto;
+  background:#f8fafc;
+}
+h1,h2,h3,h4,p{margin-top:0}
+.panel{
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 8px 24px rgba(15,23,42,.05);
+}
+.label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:#475569;
+  margin:0 0 6px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+input,select,textarea,button{
+  width:100%;
+  padding:11px 12px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid #cbd5e1;
+  font-family:Inter,sans-serif;
+  font-size:14px;
+  background:#fff;
+  color:#0f172a;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:#16a34a;
+  box-shadow:0 0 0 3px rgba(22,163,74,.12);
+}
+textarea{
+  min-height:180px;
+  resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  line-height:1.45;
+}
+button{
+  cursor:pointer;
+  font-weight:700;
+}
+.btn{
+  background:#16a34a;
+  color:#fff;
+  border:1px solid #16a34a;
+}
+.btn:hover{filter:brightness(.98)}
+.btn-secondary{
+  background:#fff;
+  color:#0f172a;
+}
+.btn-danger{
+  background:#fff;
+  color:#b91c1c;
+  border-color:#fecaca;
+}
+.btn-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.btn-row-3{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.url-preview{
+  background:#f8fafc;
+  border:1px dashed #cbd5e1;
+  padding:10px 12px;
+  border-radius:10px;
+  font-size:13px;
+  word-break:break-all;
+  margin-bottom:10px;
+}
+.muted{
+  color:#64748b;
+  font-size:13px;
+}
+.section-card{
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:10px;
+  background:#fff;
+}
+.section-top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:flex-start;
+}
+.section-type{
+  font-weight:800;
+  font-size:14px;
+}
+.section-meta{
+  font-size:12px;
+  color:#64748b;
+  margin-top:4px;
+}
+.mini-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.mini-actions button{
+  width:auto;
+  margin:0;
+  padding:7px 9px;
+  border-radius:8px;
+  font-size:12px;
+}
+.preview-header{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:rgba(248,250,252,.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid #e2e8f0;
+  padding:14px 20px;
+}
+.preview-shell{
+  padding:22px;
+}
+.preview-card{
+  max-width:1200px;
+  margin:0 auto;
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(15,23,42,.06);
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:56px 20px;
+}
+.grid{
+  display:grid;
+  gap:20px;
+}
+.grid-2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.grid-3{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:22px;
+  border:1px solid #e2e8f0;
+  box-shadow:0 6px 20px rgba(0,0,0,.05);
+}
+img{
+  max-width:100%;
+  display:block;
+  border-radius:14px;
+}
+.preview-btn{
+  display:inline-block;
+  padding:14px 24px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:800;
+}
+.badge{
+  display:inline-block;
+  padding:7px 10px;
+  border-radius:999px;
+  background:#ecfdf5;
+  color:#166534;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+.compare-col h3{
+  margin-bottom:12px;
+}
+.compare-item{
+  padding:10px 0;
+  border-bottom:1px solid #e2e8f0;
+}
+.review-name{
+  font-weight:800;
+  margin-bottom:8px;
+}
+.status-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:999px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  font-size:12px;
+  font-weight:700;
+}
+hr{
+  border:none;
+  border-top:1px solid #e2e8f0;
+  margin:14px 0;
+}
+
+/* preview renderer styles */
+:root{
+  --accent:#16a34a;
+  --dark:#0f172a;
+  --text:#111827;
+  --muted:#6b7280;
+}
+.hook-section{padding:100px 20px;text-align:center;background:white;}
+.hook-container{max-width:900px;margin:auto;}
+.hook-eyebrow{color:var(--accent);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;margin-bottom:20px;}
+.hook-title{font-size:clamp(36px,6vw,64px);font-weight:200;line-height:1.1;color:var(--dark);margin-bottom:25px;}
+.hook-highlight{color:var(--accent);}
+.hook-subtitle{font-size:20px;line-height:1.6;color:var(--muted);max-width:650px;margin:auto;margin-bottom:40px;}
+.hook-cta{display:inline-block;background:var(--accent);color:white;padding:18px 36px;font-weight:200;font-size:18px;border-radius:10px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.12);}
+.hook-proof{margin-top:40px;font-size:14px;color:#9ca3af;}
+
+.promise-section{padding:100px 20px;background:#f8fafc;font-family:Inter,sans-serif;}
+.promise-container{max-width:900px;margin:auto;text-align:center;}
+.promise-title{font-size:clamp(32px,5vw,52px);font-weight:200;line-height:1.2;color:#0f172a;margin-bottom:30px;}
+.promise-text{font-size:20px;line-height:1.7;color:#475569;max-width:720px;margin:auto;margin-bottom:50px;}
+.promise-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;margin-top:40px;}
+.promise-card{background:white;padding:30px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.06);}
+.promise-card h3{font-size:22px;font-weight:200;margin-bottom:10px;color:#111827;}
+.promise-card p{font-size:16px;color:#6b7280;line-height:1.6;}
+.promise-button{background:#16a34a;color:white;padding:18px 36px;font-weight:200;font-size:18px;border-radius:10px;text-decoration:none;display:inline-block;box-shadow:0 12px 30px rgba(0,0,0,.15);transition:.25s;}
+
+.product-section{padding:120px 20px;background:white;font-family:Inter,sans-serif;}
+.product-container{max-width:1100px;margin:auto;text-align:center;}
+.product-title{font-size:clamp(34px,5vw,54px);font-weight:200;color:#0f172a;margin-bottom:60px;letter-spacing:0;text-transform:uppercase;line-height:1.25;}
+.product-subtitle{font-size:20px;color:#6b7280;max-width:720px;margin:auto;line-height:1.6;margin-bottom:70px;}
+.product-mock{width:100%;max-width:700px;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.15);margin:0 auto;}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;margin-top:40px;}
+.product-card{background:#f8fafc;padding:30px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.05);}
+.product-card h3{font-size:20px;font-weight:200;margin-bottom:10px;color:#111827;}
+.product-card p{font-size:15px;line-height:1.6;color:#6b7280;}
+.product-button{background:#16a34a;color:white;padding:18px 40px;font-size:18px;font-weight:200;border-radius:10px;text-decoration:none;display:inline-block;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:.25s;}
+
+.comparison-section{padding:120px 20px;background:#f8fafc;font-family:Inter,sans-serif;}
+.comparison-container{max-width:1100px;margin:auto;text-align:center;}
+.comparison-title{font-size:clamp(34px,5vw,54px);font-weight:200;color:#0f172a;margin-bottom:20px;}
+.comparison-subtitle{font-size:20px;color:#6b7280;max-width:720px;margin:auto;line-height:1.6;margin-bottom:70px;}
+.comparison-table{display:grid;grid-template-columns:1fr 1fr;gap:30px;max-width:900px;margin:auto;}
+.comparison-card{background:white;padding:40px;border-radius:14px;box-shadow:0 10px 35px rgba(0,0,0,.08);text-align:left;}
+.comparison-card h3{font-size:22px;font-weight:800;margin-bottom:20px;color:#111827;}
+.comparison-list{list-style:none;padding:0;margin:0;}
+.comparison-list li{font-size:16px;margin-bottom:14px;color:#6b7280;}
+.good{color:#16a34a;font-weight:700;}
+.bad{color:#dc2626;font-weight:700;}
+.comparison-button{background:#16a34a;color:white;padding:18px 40px;font-size:18px;font-weight:200;border-radius:10px;text-decoration:none;display:inline-block;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:.25s;}
+
+.testimonial-section{padding:120px 20px;background:white;font-family:Inter,sans-serif;}
+.testimonial-container{max-width:1100px;margin:auto;text-align:center;}
+.testimonial-title{font-size:clamp(34px,5vw,54px);font-weight:200;color:#0f172a;margin-bottom:60px;letter-spacing:0;text-transform:uppercase;line-height:1.25;}
+.testimonial-subtitle{font-size:20px;color:#6b7280;max-width:720px;margin:auto;line-height:1.6;margin-bottom:70px;}
+.testimonial-image{width:100%;max-width:900px;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,.15);margin:0 auto;}
+.testimonial-button{background:#16a34a;color:white;padding:18px 40px;font-size:18px;font-weight:200;border-radius:10px;text-decoration:none;display:inline-block;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:.25s;}
+
+.offer-section{padding:120px 20px;background:#f8fafc;font-family:Inter,sans-serif;}
+.offer-container{max-width:1100px;margin:auto;text-align:center;}
+.offer-title{font-size:clamp(34px,5vw,54px);font-weight:200;color:#0f172a;margin-bottom:25px;}
+.offer-subtitle{font-size:20px;color:#6b7280;max-width:720px;margin:auto;line-height:1.6;margin-bottom:70px;}
+.offer-box{background:white;padding:60px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.1);max-width:700px;margin:auto;}
+.offer-list{list-style:none;padding:0;margin:30px 0;text-align:left;}
+.offer-list li{font-size:17px;margin-bottom:14px;color:#374151;}
+.offer-button{margin-top:30px;background:#16a34a;color:white;padding:20px 50px;font-size:20px;font-weight:600;border-radius:12px;text-decoration:none;display:inline-block;box-shadow:0 15px 40px rgba(0,0,0,.2);transition:.25s;}
+.offer-note{margin-top:20px;font-size:14px;color:#6b7280;}
+
+@media (max-width: 1200px){
+  .wrap{flex-direction:column}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid #e2e8f0}
+}
+@media (max-width: 900px){
+  .grid-2,.grid-3,.btn-row,.btn-row-3{grid-template-columns:1fr}
+  .comparison-table{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sidebar">
+    <div class="panel">
+      <h2 style="margin-bottom:8px;">Landing Page CMS</h2>
+      <div class="muted">Create pages, manage sections, edit JSON safely, and preview the full landing page live.</div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Create New Page</h3>
+      <label class="label">Page Title</label>
+      <input id="newTitle" placeholder="Best Microfiber Cloths">
+      <label class="label">Slug</label>
+      <input id="newSlug" placeholder="best-microfiber-cloths">
+      <label class="label">Full URL</label>
+      <div class="url-preview" id="urlPreview">https://www.neatnecessarycleaning.com/page/</div>
+      <div class="btn-row">
+        <button class="btn" onclick="createPage()">Create Page</button>
+        <button class="btn-secondary" onclick="fillSlugFromTitle()">Slug From Title</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Load Page</h3>
+      <label class="label">Page</label>
+      <select id="pageSelect"></select>
+      <div class="btn-row">
+        <button class="btn" onclick="loadPage()">Load Page</button>
+        <button class="btn-secondary" onclick="refreshPages()">Refresh Pages</button>
+      </div>
+      <div class="status-row" style="margin-top:8px;">
+        <span class="status-pill" id="currentPageStatus">No page loaded</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Page Details</h3>
+      <label class="label">Loaded Title</label>
+      <input id="pageTitleInput" placeholder="Page title">
+      <label class="label">Loaded Slug</label>
+      <input id="pageSlugInput" placeholder="page-slug">
+      <label class="label">Loaded Full URL</label>
+      <input id="pageUrlInput" placeholder="https://www.neatnecessarycleaning.com/page/slug" readonly>
+      <label class="label">Status</label>
+      <select id="pageStatusInput">
+        <option value="draft">draft</option>
+        <option value="published">published</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn" onclick="savePageDetails()">Save Page</button>
+        <button class="btn-danger" onclick="deleteCurrentPage()">Delete Page</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Sections</h3>
+      <label class="label">Add Section Type</label>
+      <select id="newSectionType">
+        <option value="hero">hero</option>
+        <option value="product_explanation">product_explanation</option>
+        <option value="before_after">before_after</option>
+        <option value="comparison">comparison</option>
+        <option value="reviews">reviews</option>
+        <option value="offer">offer</option>
+      </select>
+      <button class="btn" onclick="addSection()">+ Add Section</button>
+      <hr>
+      <div id="sectionsList"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Edit Section</h3>
+      <label class="label">Section</label>
+      <select id="sectionSelect"></select>
+
+      <label class="label">Section Type</label>
+      <select id="editSectionType">
+        <option value="hero">hero</option>
+        <option value="product_explanation">product_explanation</option>
+        <option value="before_after">before_after</option>
+        <option value="comparison">comparison</option>
+        <option value="reviews">reviews</option>
+        <option value="offer">offer</option>
+      </select>
+
+      <label class="label">Dynamic Fields (All DB Columns)</label>
+      <div id="dynamicFields"></div>
+      
+      <label class="label">Content JSON</label>
+      <textarea id="contentInput"></textarea>
+
+      <label class="label">Styles JSON</label>
+      <textarea id="stylesInput"></textarea>
+
+      <div class="btn-row-3">
+        <button class="btn" onclick="updateSection()">Save Section</button>
+        <button class="btn-secondary" onclick="formatEditors()">Format JSON</button>
+        <button class="btn-danger" onclick="deleteSection()">Delete Section</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-header">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">Live Preview</div>
+          <div id="previewTitle" style="font-size:20px;font-weight:800;">No page loaded</div>
+        </div>
+        <div style="font-size:13px;color:#64748b;" id="previewUrlText">https://www.neatnecessarycleaning.com/page/</div>
+      </div>
+    </div>
+    <div class="preview-shell">
+      <div class="preview-card">
+        <div id="preview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sb = window.brandSupabase || window.supabase.createClient(
+  "https://rfdvogakvyodixgpvqvz.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmZHZvZ2FrdnlvZGl4Z3B2cXZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMzU4MDMsImV4cCI6MjA4MjYxMTgwM30.UumTuz6AaKL8uYmmNxFj1ec5CInHVNQowt6LRo4cu-E"
+);
+
+const PAGE_BASE_URL = "https://www.neatnecessarycleaning.com/page/";
+let currentPage = null;
+let sections = [];
+let currentContentState = {};
+let currentStylesState = {};
+let currentSectionState = null;
+
+const defaultSectionContent = {
+  hero: {
+    brand_label: "NEAT NECESSARY CLEANING",
+    headline_top: "STOP BREAKING YOUR BACK",
+    headline_highlight: "USE MICROFIBER CLOTHS",
+    description: "Discover the exact product used by professional cleaners to wipe away dirt and streaks with less effort.",
+    affiliate_text: "Affiliate Disclosure: Some links may earn us a commission at no extra cost to you.",
+    cta_text: "SHOW ME →",
+    cta_link: "#offer"
+  },
+  product_explanation: {
+    headline: "THE MICROFIBER CLOTH THAT HELPS YOU CLEAN STREAK FREE",
+    image_url: "",
+    image_alt: "Microfiber cloth",
+    description: "Here’s how microfiber cloths help remove dirt and streaks without damaging surfaces.",
+    features: [
+      { title: "Lifts Dirt", description: "Traps dirt, dust, and residue instead of pushing it around." },
+      { title: "Streak Free", description: "Leaves mirrors, counters, and glass cleaner and clearer." },
+      { title: "Less Effort", description: "Cuts down on scrubbing so cleaning feels faster and easier." }
+    ],
+    cta_text: "I WANT THIS →",
+    cta_link: "#offer"
+  },
+  before_after: {
+    headline: "SEE THE DIFFERENCE",
+    description: "Watch how the right cloth changes the result.",
+    before_image: "",
+    after_image: "",
+    before_alt: "Before cleaning",
+    after_alt: "After cleaning"
+  },
+  comparison: {
+    headline: "PAPER TOWELS VS MICROFIBER",
+    left_title: "Paper Towels",
+    right_title: "Microfiber Cloths",
+    left: [
+      "Leaves lint behind",
+      "Spreads moisture around",
+      "Creates more waste"
+    ],
+    right: [
+      "Reusable and durable",
+      "Streak free finish",
+      "Grabs dirt and moisture fast"
+    ]
+  },
+  reviews: {
+    headline: "WHAT PEOPLE ARE SAYING",
+    items: [
+      { name: "Ashley", text: "These worked way better than the paper towels I was using before." },
+      { name: "Jordan", text: "I finally got my mirrors clean without streaks everywhere." },
+      { name: "Taylor", text: "Easy to use, reusable, and makes cleaning quicker." }
+    ]
+  },
+  offer: {
+    headline: "GET THE CLOTHS CLEANERS USE",
+    subtext: "Grab the microfiber cloths that help cut down on effort and leave a cleaner finish.",
+    features: [
+      "Soft and reusable",
+      "Streak free results",
+      "Works on mirrors, counters, and more"
+    ],
+    cta_text: "SEE PRICE ON AMAZON →",
+    cta_link: "https://amazon.com/"
+  }
+};
+
+const defaultSectionStyles = {
+  hero: {
+    background_color: "#f8fafc",
+    brand_color: "#16a34a",
+    headline_color: "#0f172a",
+    highlight_color: "#16a34a",
+    description_color: "#64748b",
+    button_color: "#16a34a",
+    button_text_color: "#ffffff"
+  },
+  product_explanation: {
+    background_color: "#ffffff",
+    headline_color: "#0f172a",
+    description_color: "#64748b",
+    button_color: "#16a34a",
+    button_text_color: "#ffffff",
+    card_background: "#ffffff"
+  },
+  before_after: {
+    background_color: "#f8fafc",
+    headline_color: "#0f172a",
+    description_color: "#64748b"
+  },
+  comparison: {
+    background_color: "#ffffff",
+    headline_color: "#0f172a",
+    left_title_color: "#991b1b",
+    right_title_color: "#166534"
+  },
+  reviews: {
+    background_color: "#f8fafc",
+    headline_color: "#0f172a"
+  },
+  offer: {
+    background_color: "#0f172a",
+    headline_color: "#ffffff",
+    subtext_color: "#cbd5e1",
+    button_color: "#16a34a",
+    button_text_color: "#ffffff",
+    feature_text_color: "#e2e8f0"
+  }
+};
+
+function safeAlert(message){
+  alert(message);
+}
+
+function toSlug(value){
+  return String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/['"]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/--+/g, "-");
+}
+
+function buildFullUrl(slug){
+  return PAGE_BASE_URL + (slug || "");
+}
+
+function updateUrlPreview(){
+  const slug = toSlug(document.getElementById("newSlug").value);
+  document.getElementById("newSlug").value = slug;
+  document.getElementById("urlPreview").textContent = buildFullUrl(slug);
+}
+
+function fillSlugFromTitle(){
+  const title = document.getElementById("newTitle").value;
+  document.getElementById("newSlug").value = toSlug(title);
+  updateUrlPreview();
+}
+
+document.getElementById("newSlug").addEventListener("input", updateUrlPreview);
+document.getElementById("newTitle").addEventListener("input", function(){
+  if(!document.getElementById("newSlug").value.trim()){
+    fillSlugFromTitle();
+  }
+});
+
+async function refreshPages(){
+  await loadPages();
+  safeAlert("Pages refreshed");
+}
+
+async function loadPages(selectedId){
+  const { data, error } = await sb
+    .from("landing_pages")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const select = document.getElementById("pageSelect");
+  if(error){
+    console.error(error);
+    safeAlert("Failed to load pages");
+    select.innerHTML = "";
+    return;
+  }
+
+  select.innerHTML = (data || []).map(p => `
+    <option value="${p.id}">
+      ${p.slug}${p.status ? " (" + p.status + ")" : ""}
+    </option>
+  `).join("");
+
+  if(selectedId){
+    select.value = selectedId;
+  }
+
+  if(!selectedId && data && data.length){
+    select.value = data[0].id;
+  }
+}
+
+async function createPage(){
+  const title = document.getElementById("newTitle").value.trim();
+  const slug = toSlug(document.getElementById("newSlug").value.trim());
+
+  if(!slug){
+    safeAlert("Slug required");
+    return;
+  }
+
+  const payload = {
+    title: title || slug,
+    slug,
+    status: "draft",
+    full_url: buildFullUrl(slug)
+  };
+
+  const { data, error } = await sb
+    .from("landing_pages")
+    .insert(payload)
+    .select()
+    .single();
+
+  if(error){
+    console.error(error);
+    safeAlert("Error creating page");
+    return;
+  }
+
+  document.getElementById("newTitle").value = "";
+  document.getElementById("newSlug").value = "";
+  updateUrlPreview();
+
+  await loadPages(data.id);
+  await loadPage();
+
+  safeAlert("Page created: " + (data.full_url || buildFullUrl(data.slug)));
+}
+
+function setCurrentPageUi(page){
+  document.getElementById("pageTitleInput").value = page?.title || "";
+  document.getElementById("pageSlugInput").value = page?.slug || "";
+  document.getElementById("pageStatusInput").value = page?.status || "draft";
+  document.getElementById("pageUrlInput").value = page?.full_url || buildFullUrl(page?.slug || "");
+  document.getElementById("currentPageStatus").textContent = page
+    ? "Loaded: " + (page.slug || "") + " • " + (page.status || "draft")
+    : "No page loaded";
+  document.getElementById("previewTitle").textContent = page?.title || page?.slug || "No page loaded";
+  document.getElementById("previewUrlText").textContent = page?.full_url || buildFullUrl(page?.slug || "");
+}
+
+async function loadPage(){
+  const pageId = document.getElementById("pageSelect").value;
+  if(!pageId){
+    safeAlert("Select a page first");
+    return;
+  }
+
+  const { data: page, error: pageError } = await sb
+    .from("landing_pages")
+    .select("*")
+    .eq("id", pageId)
+    .single();
+
+  if(pageError || !page){
+    console.error(pageError);
+    safeAlert("Failed to load page");
+    return;
+  }
+
+  currentPage = page;
+  setCurrentPageUi(page);
+
+  const { data, error } = await sb
+    .from("sections")
+    .select("*")
+    .eq("page_id", page.id)
+    .order("order_index", { ascending:true });
+
+  if(error){
+    console.error(error);
+    safeAlert("Failed to load sections");
+    return;
+  }
+
+  sections = data || [];
+  renderSectionsList();
+  renderSectionDropdown();
+  autoSelectFirstSection();
+  renderPreview();
+}
+
+async function savePageDetails(){
+  if(!currentPage){
+    safeAlert("Load a page first");
+    return;
+  }
+
+  const title = document.getElementById("pageTitleInput").value.trim();
+  const slug = toSlug(document.getElementById("pageSlugInput").value.trim());
+  const status = document.getElementById("pageStatusInput").value;
+
+  if(!slug){
+    safeAlert("Slug required");
+    return;
+  }
+
+  const payload = {
+    title: title || slug,
+    slug,
+    status,
+    full_url: buildFullUrl(slug)
+  };
+
+  const { data, error } = await sb
+    .from("landing_pages")
+    .update(payload)
+    .eq("id", currentPage.id)
+    .select()
+    .single();
+
+  if(error){
+    console.error(error);
+    safeAlert("Failed to save page");
+    return;
+  }
+
+  currentPage = data;
+  await loadPages(currentPage.id);
+  setCurrentPageUi(currentPage);
+  safeAlert("Page saved");
+}
+
+async function deleteCurrentPage(){
+  if(!currentPage){
+    safeAlert("Load a page first");
+    return;
+  }
+
+  const confirmed = confirm("Delete this page and all its sections?");
+  if(!confirmed) return;
+
+  const { error } = await sb
+    .from("landing_pages")
+    .delete()
+    .eq("id", currentPage.id);
+
+  if(error){
+    console.error(error);
+    safeAlert("Failed to delete page");
+    return;
+  }
+
+  currentPage = null;
+  sections = [];
+  currentContentState = {};
+  currentStylesState = {};
+  currentSectionState = null;
+  document.getElementById("preview").innerHTML = "";
+  document.getElementById("sectionsList").innerHTML = "";
+  document.getElementById("sectionSelect").innerHTML = "";
+  document.getElementById("contentInput").value = "";
+  document.getElementById("stylesInput").value = "";
+  document.getElementById("dynamicFields").innerHTML = "";
+  setCurrentPageUi(null);
+  await loadPages();
+  safeAlert("Page deleted");
+}
+
+function renderSectionsList(){
+  const list = document.getElementById("sectionsList");
+
+  if(!sections.length){
+    list.innerHTML = `<div class="muted">No sections yet. Add one above.</div>`;
+    return;
+  }
+
+  list.innerHTML = sections.map(s => `
+    <div class="section-card">
+      <div class="section-top">
+        <div>
+          <div class="section-type">${escapeHtml(s.section_type || "")}</div>
+          <div class="section-meta">Order: ${s.order_index || 0}</div>
+        </div>
+        <div class="mini-actions">
+          <button class="btn-secondary" onclick="selectSection('${s.id}')">Edit</button>
+          <button class="btn-secondary" onclick="moveUp('${s.id}')">↑</button>
+          <button class="btn-secondary" onclick="moveDown('${s.id}')">↓</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderSectionDropdown(){
+  const select = document.getElementById("sectionSelect");
+  select.innerHTML = sections.map(s => `
+    <option value="${s.id}">
+      ${s.order_index}. ${s.section_type}
+    </option>
+  `).join("");
+}
+
+function autoSelectFirstSection(){
+  if(sections.length){
+    selectSection(sections[0].id);
+  } else {
+    document.getElementById("sectionSelect").innerHTML = "";
+    document.getElementById("contentInput").value = "";
+    document.getElementById("stylesInput").value = "";
+    document.getElementById("dynamicFields").innerHTML = "";
+  }
+}
+
+function deepClone(value){
+  return JSON.parse(JSON.stringify(value === undefined ? null : value));
+}
+
+function isPlainObject(value){
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function deepMerge(defaults, actual){
+  if(Array.isArray(defaults)){
+    if(Array.isArray(actual) && actual.length){
+      return deepClone(actual);
+    }
+    return deepClone(defaults);
+  }
+
+  if(isPlainObject(defaults)){
+    const result = {};
+    const actualObj = isPlainObject(actual) ? actual : {};
+    const keys = new Set([...Object.keys(defaults), ...Object.keys(actualObj)]);
+    keys.forEach(key => {
+      result[key] = deepMerge(defaults[key], actualObj[key]);
+    });
+    return result;
+  }
+
+  if(actual === undefined || actual === null){
+    return defaults === undefined ? "" : deepClone(defaults);
+  }
+
+  return deepClone(actual);
+}
+
+function getSectionTemplates(sectionType){
+  return {
+    content: deepClone(defaultSectionContent[sectionType] || {}),
+    styles: deepClone(defaultSectionStyles[sectionType] || {})
+  };
+}
+
+function syncJsonEditors(){
+  document.getElementById("contentInput").value = JSON.stringify(currentContentState || {}, null, 2);
+  document.getElementById("stylesInput").value = JSON.stringify(currentStylesState || {}, null, 2);
+}
+
+function pathToId(parts){
+  return parts.join("__").replace(/[^a-zA-Z0-9_]/g, "_");
+}
+
+function getStateByRoot(rootName){
+  return rootName === "content" ? currentContentState : currentStylesState;
+}
+
+function setStateByRoot(rootName, value){
+  if(rootName === "content"){
+    currentContentState = value;
+  } else {
+    currentStylesState = value;
+  }
+}
+
+function getValueByPath(obj, path){
+  let current = obj;
+  for(const part of path){
+    if(current == null) return undefined;
+    current = current[part];
+  }
+  return current;
+}
+
+function setValueByPath(obj, path, value){
+  if(!path.length) return;
+  let current = obj;
+  for(let i = 0; i < path.length - 1; i++){
+    const key = path[i];
+    const nextKey = path[i + 1];
+    if(current[key] === undefined || current[key] === null){
+      current[key] = typeof nextKey === "number" ? [] : {};
+    }
+    current = current[key];
+  }
+  current[path[path.length - 1]] = value;
+}
+
+function deleteArrayItemByPath(rootName, path, index){
+  const state = getStateByRoot(rootName);
+  const arr = getValueByPath(state, path);
+  if(!Array.isArray(arr)) return;
+  arr.splice(index, 1);
+  buildDynamicFields(currentSectionState);
+  syncJsonEditors();
+}
+
+function addArrayItemByPath(rootName, path, template){
+  const state = getStateByRoot(rootName);
+  const arr = getValueByPath(state, path);
+  if(!Array.isArray(arr)) return;
+  let newItem;
+  if(isPlainObject(template) || Array.isArray(template)){
+    newItem = deepClone(template);
+  } else if(typeof template === "number"){
+    newItem = 0;
+  } else if(typeof template === "boolean"){
+    newItem = false;
+  } else {
+    newItem = "";
+  }
+  arr.push(newItem);
+  buildDynamicFields(currentSectionState);
+  syncJsonEditors();
+}
+
+function isLongTextField(key, value){
+  const lower = String(key || "").toLowerCase();
+  return lower.includes("description") || lower.includes("text") || lower.includes("subtitle") || lower.includes("affiliate") || lower.includes("note") || lower.includes("subtext") || (typeof value === "string" && value.length > 80);
+}
+
+function isImageField(key){
+  return String(key || "").toLowerCase().includes("image");
+}
+
+function sanitizeFileName(name){
+  return String(name || "file")
+    .toLowerCase()
+    .replace(/[^a-z0-9.\-_]/g, "-")
+    .replace(/-+/g, "-");
+}
+
+async function uploadImageToBucket(file){
+  const filePath = `${Date.now()}-${sanitizeFileName(file.name)}`;
+  const uploadResult = await sb.storage.from("pin-images").upload(filePath, file, { upsert: true });
+  if(uploadResult.error) throw uploadResult.error;
+  const publicResult = sb.storage.from("pin-images").getPublicUrl(filePath);
+  return publicResult.data.publicUrl;
+}
+
+function createFieldWrapper(title){
+  const wrapper = document.createElement("div");
+  wrapper.style.border = "1px solid #e2e8f0";
+  wrapper.style.borderRadius = "12px";
+  wrapper.style.padding = "12px";
+  wrapper.style.marginBottom = "12px";
+  if(title){
+    const heading = document.createElement("div");
+    heading.className = "label";
+    heading.textContent = title;
+    heading.style.marginBottom = "10px";
+    wrapper.appendChild(heading);
+  }
+  return wrapper;
+}
+
+function createInputLabel(text){
+  const label = document.createElement("label");
+  label.className = "label";
+  label.textContent = text;
+  return label;
+}
+
+function updateValueFromInput(rootName, path, rawValue, valueType){
+  const state = getStateByRoot(rootName);
+  let nextValue = rawValue;
+
+  if(valueType === "number"){
+    nextValue = rawValue === "" ? null : Number(rawValue);
+  }
+  if(valueType === "boolean"){
+    nextValue = rawValue === "true";
+  }
+
+  setValueByPath(state, path, nextValue);
+  syncJsonEditors();
+}
+
+function bindTextInput(input, rootName, path, valueType){
+  input.addEventListener("input", function(){
+    updateValueFromInput(rootName, path, input.value, valueType);
+  });
+}
+
+function renderPrimitiveField(parent, key, value, rootName, path){
+  parent.appendChild(createInputLabel(key));
+
+  if(typeof value === "boolean"){
+    const select = document.createElement("select");
+    select.innerHTML = `<option value="true">true</option><option value="false">false</option>`;
+    select.value = String(value);
+    bindTextInput(select, rootName, path, "boolean");
+    parent.appendChild(select);
+    return;
+  }
+
+  if(typeof value === "number"){
+    const input = document.createElement("input");
+    input.type = "number";
+    input.value = value ?? "";
+    bindTextInput(input, rootName, path, "number");
+    parent.appendChild(input);
+    return;
+  }
+
+  if(isImageField(key)){
+    const urlInput = document.createElement("input");
+    urlInput.type = "text";
+    urlInput.placeholder = "Paste image URL";
+    urlInput.value = value || "";
+    bindTextInput(urlInput, rootName, path, "string");
+    parent.appendChild(urlInput);
+
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    parent.appendChild(fileInput);
+
+    const preview = document.createElement("img");
+    preview.src = value || "";
+    preview.style.maxWidth = "100%";
+    preview.style.marginBottom = "10px";
+    preview.style.display = value ? "block" : "none";
+    parent.appendChild(preview);
+
+    const status = document.createElement("div");
+    status.className = "muted";
+    status.style.marginBottom = "10px";
+    parent.appendChild(status);
+
+    urlInput.addEventListener("input", function(){
+      preview.src = urlInput.value || "";
+      preview.style.display = urlInput.value ? "block" : "none";
+      status.textContent = urlInput.value ? "Image URL updated" : "";
+    });
+
+    fileInput.addEventListener("change", async function(){
+      const file = fileInput.files && fileInput.files[0];
+      if(!file) return;
+      status.textContent = "Uploading...";
+      try{
+        const publicUrl = await uploadImageToBucket(file);
+        urlInput.value = publicUrl;
+        preview.src = publicUrl;
+        preview.style.display = "block";
+        updateValueFromInput(rootName, path, publicUrl, "string");
+        status.textContent = publicUrl;
+      } catch(error){
+        console.error(error);
+        status.textContent = "Upload failed";
+        safeAlert("Image upload failed");
+      }
+    });
+
+    return;
+  }
+
+  if(isLongTextField(key, value)){
+    const textarea = document.createElement("textarea");
+    textarea.value = value || "";
+    bindTextInput(textarea, rootName, path, "string");
+    parent.appendChild(textarea);
+    return;
+  }
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = value || "";
+  bindTextInput(input, rootName, path, "string");
+  parent.appendChild(input);
+}
+
+function renderArrayField(parent, key, arrValue, rootName, path, template){
+  parent.appendChild(createInputLabel(key));
+
+  const wrapper = createFieldWrapper("");
+  parent.appendChild(wrapper);
+
+  const items = Array.isArray(arrValue) ? arrValue : [];
+  const itemTemplate = Array.isArray(template) ? template[0] : undefined;
+
+  items.forEach((item, index) => {
+    const itemWrap = createFieldWrapper(`${key} ${index + 1}`);
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-danger";
+    removeBtn.textContent = "Remove";
+    removeBtn.style.width = "auto";
+    removeBtn.style.marginBottom = "12px";
+    removeBtn.addEventListener("click", function(){
+      deleteArrayItemByPath(rootName, path, index);
+    });
+    itemWrap.appendChild(removeBtn);
+
+    if(isPlainObject(item)){
+      renderObjectFields(itemWrap, item, rootName, path.concat(index), itemTemplate || item);
+    } else {
+      renderPrimitiveField(itemWrap, `${key} item`, item, rootName, path.concat(index));
+    }
+
+    wrapper.appendChild(itemWrap);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "btn-secondary";
+  addBtn.textContent = `Add ${key}`;
+  addBtn.addEventListener("click", function(){
+    addArrayItemByPath(rootName, path, itemTemplate);
+  });
+  wrapper.appendChild(addBtn);
+}
+
+function renderObjectFields(parent, objValue, rootName, path, template){
+  const obj = isPlainObject(objValue) ? objValue : {};
+  const objTemplate = isPlainObject(template) ? template : {};
+  const keys = Array.from(new Set([...Object.keys(objTemplate), ...Object.keys(obj)]));
+
+  keys.forEach(key => {
+    const value = obj[key] !== undefined ? obj[key] : objTemplate[key];
+    const nextPath = path.concat(key);
+
+    if(Array.isArray(value)){
+      renderArrayField(parent, key, value, rootName, nextPath, objTemplate[key]);
+    } else if(isPlainObject(value)){
+      const group = createFieldWrapper(key);
+      parent.appendChild(group);
+      renderObjectFields(group, value, rootName, nextPath, objTemplate[key]);
+    } else {
+      renderPrimitiveField(parent, key, value, rootName, nextPath);
+    }
+  });
+}
+
+function buildDynamicFields(section){
+  const container = document.getElementById("dynamicFields");
+  container.innerHTML = "";
+  currentSectionState = section;
+
+  const contentGroup = createFieldWrapper("Content Fields");
+  const stylesGroup = createFieldWrapper("Style Fields");
+
+  container.appendChild(contentGroup);
+  container.appendChild(stylesGroup);
+
+  renderObjectFields(contentGroup, currentContentState, "content", [], currentContentState);
+  renderObjectFields(stylesGroup, currentStylesState, "styles", [], currentStylesState);
+
+  syncJsonEditors();
+}
+
+function selectSection(id){
+  const s = sections.find(x => x.id === id);
+  if(!s) return;
+
+  const templates = getSectionTemplates(s.section_type);
+  currentContentState = deepMerge(templates.content, s.content || {});
+  currentStylesState = deepMerge(templates.styles, s.styles || {});
+  currentSectionState = s;
+
+  document.getElementById("sectionSelect").value = id;
+  document.getElementById("editSectionType").value = s.section_type || "hero";
+  buildDynamicFields(s);
+}
+
+function formatEditors(){
+  const contentParsed = tryParseJson(document.getElementById("contentInput").value);
+  if(contentParsed.ok){
+    currentContentState = contentParsed.value;
+    document.getElementById("contentInput").value = JSON.stringify(contentParsed.value, null, 2);
+  } else {
+    safeAlert("Content JSON is invalid");
+    return;
+  }
+
+  const stylesParsed = tryParseJson(document.getElementById("stylesInput").value);
+  if(stylesParsed.ok){
+    currentStylesState = stylesParsed.value;
+    document.getElementById("stylesInput").value = JSON.stringify(stylesParsed.value, null, 2);
+  } else {
+    safeAlert("Styles JSON is invalid");
+    return;
+  }
+
+  if(currentSectionState){
+    buildDynamicFields(currentSectionState);
+  }
+}
+
+function tryParseJson(value){
+  try{
+    const parsed = JSON.parse(value || "{}");
+    if(parsed === null || typeof parsed !== "object"){
+      return { ok:false, error:"JSON must be an object or array" };
+    }
+    return { ok:true, value:parsed };
+  } catch(error){
+    return { ok:false, error:error.message };
+  }
+}
+
+document.getElementById("contentInput").addEventListener("change", function(){
+  const parsed = tryParseJson(this.value);
+  if(parsed.ok){
+    currentContentState = parsed.value;
+    if(currentSectionState) buildDynamicFields(currentSectionState);
+  }
+});
+
+document.getElementById("stylesInput").addEventListener("change", function(){
+  const parsed = tryParseJson(this.value);
+  if(parsed.ok){
+    currentStylesState = parsed.value;
+    if(currentSectionState) buildDynamicFields(currentSectionState);
+  }
+});
+
+async function updateSection(){
+  const id = document.getElementById("sectionSelect").value;
+  if(!id){
+    safeAlert("Select a section first");
+    return;
+  }
+
+  const section_type = document.getElementById("editSectionType").value;
+
+  const s = sections.find(x => x.id === id);
+  let payload = {};
+
+  Object.keys(s).forEach(key => {
+    if(key === "id") return;
+    if(key === "content" || key === "styles") return;
+
+    const el = document.getElementById("field_" + key);
+    if(!el) return;
+
+    let value = el.value;
+
+    if(el.tagName === "TEXTAREA"){
+      try { value = JSON.parse(value); } catch(e){}
+    }
+
+    if(value === "true") value = true;
+    if(value === "false") value = false;
+    if(value === "") value = null;
+
+    payload[key] = value;
+  });
+
+  payload.section_type = section_type;
+  payload.content = currentContentState;
+  payload.styles = currentStylesState;
+
+  const { error } = await sb
+    .from("sections")
+    .update(payload)
+    .eq("id", id);
+  
+  if(error){
+    console.error(error);
+    safeAlert("Failed to update section");
+    return;
+  }
+
+  await loadPage();
+  safeAlert("Section updated");
+}
+
+async function deleteSection(){
+  const id = document.getElementById("sectionSelect").value;
+  if(!id){
+    safeAlert("Select a section first");
+    return;
+  }
+
+  const confirmed = confirm("Delete this section?");
+  if(!confirmed) return;
+
+  const { error } = await sb
+    .from("sections")
+    .delete()
+    .eq("id", id);
+
+  if(error){
+    console.error(error);
+    safeAlert("Failed to delete section");
+    return;
+  }
+
+  await normalizeSectionOrder();
+  await loadPage();
+  safeAlert("Section deleted");
+}
+
+async function addSection(){
+  if(!currentPage){
+    safeAlert("Load a page first");
+    return;
+  }
+
+  const sectionType = document.getElementById("newSectionType").value;
+  const nextOrder = sections.length + 1;
+
+  const { error } = await sb
+    .from("sections")
+    .insert({
+      page_id: currentPage.id,
+      section_type: sectionType,
+      order_index: nextOrder,
+      content: defaultSectionContent[sectionType] || {},
+      styles: defaultSectionStyles[sectionType] || {},
+      is_active: true
+    });
+
+  if(error){
+    console.error(error);
+    safeAlert("Failed to add section");
+    return;
+  }
+
+  await loadPage();
+  const latest = sections.find(s => s.order_index === nextOrder);
+  if(latest) selectSection(latest.id);
+  safeAlert("Section added");
+}
+
+async function moveUp(id){
+  const s = sections.find(x => x.id === id);
+  if(!s || s.order_index === 1) return;
+
+  const other = sections.find(x => x.order_index === s.order_index - 1);
+  if(!other) return;
+
+  const currentOrder = s.order_index;
+  const otherOrder = other.order_index;
+
+  const updateA = await sb.from("sections").update({ order_index: -1 }).eq("id", s.id);
+  if(updateA.error){
+    console.error(updateA.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  const updateB = await sb.from("sections").update({ order_index: currentOrder }).eq("id", other.id);
+  if(updateB.error){
+    console.error(updateB.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  const updateC = await sb.from("sections").update({ order_index: otherOrder }).eq("id", s.id);
+  if(updateC.error){
+    console.error(updateC.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  await normalizeSectionOrder();
+  await loadPage();
+}
+
+async function moveDown(id){
+  const s = sections.find(x => x.id === id);
+  if(!s) return;
+
+  const other = sections.find(x => x.order_index === s.order_index + 1);
+  if(!other) return;
+
+  const currentOrder = s.order_index;
+  const otherOrder = other.order_index;
+
+  const updateA = await sb.from("sections").update({ order_index: -1 }).eq("id", s.id);
+  if(updateA.error){
+    console.error(updateA.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  const updateB = await sb.from("sections").update({ order_index: currentOrder }).eq("id", other.id);
+  if(updateB.error){
+    console.error(updateB.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  const updateC = await sb.from("sections").update({ order_index: otherOrder }).eq("id", s.id);
+  if(updateC.error){
+    console.error(updateC.error);
+    safeAlert("Failed to reorder sections");
+    return;
+  }
+
+  await normalizeSectionOrder();
+  await loadPage();
+}
+
+async function normalizeSectionOrder(){
+  if(!currentPage) return;
+
+  const { data, error } = await sb
+    .from("sections")
+    .select("id, order_index")
+    .eq("page_id", currentPage.id)
+    .order("order_index", { ascending:true });
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  const rows = data || [];
+  for(let i = 0; i < rows.length; i++){
+    const desiredOrder = i + 1;
+    if(rows[i].order_index !== desiredOrder){
+      const { error: updateError } = await sb
+        .from("sections")
+        .update({ order_index: desiredOrder })
+        .eq("id", rows[i].id);
+
+      if(updateError){
+        console.error(updateError);
+        return;
+      }
+    }
+  }
+}
+
+function renderPreview(){
+  const container = document.getElementById("preview");
+  container.innerHTML = "";
+
+  if(!currentPage){
+    container.innerHTML = `
+      <div class="container">
+        <h2>No page loaded</h2>
+        <p class="muted">Create or load a page to preview it.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const activeSections = [...sections].sort((a,b) => (a.order_index || 0) - (b.order_index || 0));
+
+  activeSections.forEach(s=>{
+    const c = s.content || {};
+
+    if(s.section_type === "hero"){
+      container.innerHTML += `
+      <section class="hook-section">
+        <div class="hook-container">
+          <div class="hook-eyebrow">${c.brand_label || ""}</div>
+          <h1 class="hook-title">${c.headline_top || ""} <span class="hook-highlight">${c.headline_highlight || ""}</span></h1>
+          <p class="hook-subtitle">${c.description || ""}</p>
+          <div class="hook-proof">${c.affiliate_text || ""}</div>
+          <br>
+          <a href="${c.cta_link || "#"}" class="hook-cta">${c.cta_text || ""}</a>
+        </div>
+      </section>`;
+    }
+
+    if(s.section_type === "product_explanation"){
+      container.innerHTML += `
+      <section class="promise-section">
+        <div class="promise-container">
+          <h2 class="promise-title">${c.headline || ""}</h2>
+          <img src="${c.image_url || ""}" style="max-width:500px">
+          <p class="promise-text">${c.description || ""}</p>
+          <div class="promise-grid">
+            ${(c.features||[]).map(f=>`
+              <div class="promise-card">
+                <h3>${f.title}</h3>
+                <p>${f.description}</p>
+              </div>`).join("")}
+          </div>
+          <div style="margin-top:60px;">
+            <a href="${c.cta_link || "#"}" class="promise-button">${c.cta_text || ""}</a>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    if(s.section_type === "before_after"){
+      container.innerHTML += `
+      <section class="product-section">
+        <div class="product-container">
+          <h2 class="product-title">${c.headline || ""}</h2>
+          <p class="product-subtitle">${c.description || ""}</p>
+          <div style="display:flex;justify-content:center;margin-bottom:60px;">
+            <img src="${c.before_image || ""}" class="product-mock">
+          </div>
+          ${(c.features && c.features.length) ? `
+          <div class="product-grid">
+            ${(c.features||[]).map(f=>`
+              <div class="product-card">
+                <h3>${f.title}</h3>
+                <p>${f.description}</p>
+              </div>`).join("")}
+          </div>` : ``}
+          ${c.cta_text ? `
+          <div style="margin-top:60px;">
+            <a href="${c.cta_link || "#"}" class="product-button">${c.cta_text || ""}</a>
+          </div>` : ``}
+        </div>
+      </section>`;
+    }
+
+    if(s.section_type === "comparison"){
+      container.innerHTML += `
+      <section class="comparison-section">
+        <div class="comparison-container">
+          <h2 class="comparison-title">${c.headline || ""}</h2>
+          ${c.description ? `<p class="comparison-subtitle">${c.description}</p>` : ``}
+          <div class="comparison-table">
+            <div class="comparison-card">
+              <h3>${c.left_title || ""}</h3>
+              <ul class="comparison-list">${(c.left||[]).map(i=>`<li class="bad">${i}</li>`).join("")}</ul>
+            </div>
+            <div class="comparison-card">
+              <h3>${c.right_title || ""}</h3>
+              <ul class="comparison-list">${(c.right||[]).map(i=>`<li class="good">${i}</li>`).join("")}</ul>
+            </div>
+          </div>
+          ${(c.cta_text || c.cta_link) ? `
+          <div style="margin-top:60px;">
+            <a href="${c.cta_link || "#"}" class="comparison-button">${c.cta_text || ""}</a>
+          </div>` : ``}
+        </div>
+      </section>`;
+    }
+
+    if(s.section_type === "reviews"){
+      container.innerHTML += `
+      <section class="testimonial-section">
+        <div class="testimonial-container">
+          <h2 class="testimonial-title">${c.headline || ""}</h2>
+          ${c.subtext ? `<p class="testimonial-subtitle">${c.subtext}</p>` : ``}
+          ${c.image_url ? `
+          <div style="display:flex;justify-content:center;margin-bottom:60px;">
+            <img src="${c.image_url || ""}" class="testimonial-image">
+          </div>` : ``}
+          ${(c.cta_text || c.cta_link) ? `
+          <div style="margin-top:40px;">
+            <a href="${c.cta_link || "#"}" class="testimonial-button">${c.cta_text || ""}</a>
+          </div>` : ``}
+        </div>
+      </section>`;
+    }
+
+    if(s.section_type === "offer"){
+      container.innerHTML += `
+      <section class="offer-section">
+        <div class="offer-container">
+          <h2 class="offer-title">${c.headline || ""}</h2>
+          <p class="offer-subtitle">${c.subtext || ""}</p>
+          <div class="offer-box">
+            ${c.box_title ? `<h3>${c.box_title}</h3>` : `<h3>What You Get</h3>`}
+            <ul class="offer-list">
+              ${(c.features||[]).map(f=>`<li>${f}</li>`).join("")}
+            </ul>
+            <a href="${c.cta_link || "#"}" class="offer-button">${c.cta_text || ""}</a>
+            ${c.note ? `<p class="offer-note">${c.note}</p>` : ``}
+          </div>
+        </div>
+      </section>`;
+    }
+
+  });
+
+  if(!activeSections.length){
+    container.innerHTML = `
+      <div class="container">
+        <h2>${escapeHtml(currentPage.title || currentPage.slug || "Untitled Page")}</h2>
+        <p class="muted">This page has no sections yet.</p>
+      </div>
+    `;
+  }
+}
+
+function renderHero(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  return `
+    <div class="container" style="text-align:center;background:${escapeAttr(s.background_color || "#f8fafc")}">
+      ${c.brand_label ? `<div class="badge" style="background:${escapeAttr(hexToSoft(s.brand_color || "#16a34a"))};color:${escapeAttr(s.brand_color || "#166534")}">${escapeHtml(c.brand_label)}</div>` : ""}
+      <h1 style="font-size:clamp(34px,6vw,60px);line-height:1.03;color:${escapeAttr(s.headline_color || "#0f172a")};font-weight:900;margin-bottom:12px;">
+        ${escapeHtml(c.headline_top || "")}
+      </h1>
+      <div style="font-size:clamp(34px,6vw,60px);line-height:1.03;color:${escapeAttr(s.highlight_color || "#16a34a")};font-weight:900;margin-bottom:18px;">
+        ${escapeHtml(c.headline_highlight || "")}
+      </div>
+      <p style="max-width:760px;margin:0 auto 16px;color:${escapeAttr(s.description_color || "#64748b")};font-size:18px;line-height:1.7;">
+        ${escapeHtml(c.description || "")}
+      </p>
+      ${c.affiliate_text ? `<p style="max-width:760px;margin:0 auto 28px;color:#94a3b8;font-size:12px;line-height:1.6;">${escapeHtml(c.affiliate_text)}</p>` : ""}
+      ${c.cta_text ? `<a class="preview-btn" href="${escapeAttr(c.cta_link || "#")}" style="background:${escapeAttr(s.button_color || "#16a34a")};color:${escapeAttr(s.button_text_color || "#ffffff")};">${escapeHtml(c.cta_text)}</a>` : ""}
+    </div>
+  `;
+}
+
+function renderProductExplanation(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  const features = Array.isArray(c.features) ? c.features : [];
+  return `
+    <div class="container" style="background:${escapeAttr(s.background_color || "#ffffff")}">
+      <div style="text-align:center;max-width:900px;margin:0 auto 28px;">
+        <h2 style="font-size:clamp(28px,4vw,44px);font-weight:900;color:${escapeAttr(s.headline_color || "#0f172a")};margin-bottom:16px;">
+          ${escapeHtml(c.headline || "")}
+        </h2>
+        ${c.image_url ? `<img src="${escapeAttr(c.image_url)}" alt="${escapeAttr(c.image_alt || "")}" style="margin:0 auto 24px;max-height:420px;object-fit:cover;">` : ""}
+        <p style="color:${escapeAttr(s.description_color || "#64748b")};font-size:17px;line-height:1.7;">
+          ${escapeHtml(c.description || "")}
+        </p>
+      </div>
+      <div class="grid grid-3">
+        ${features.map(item => `
+          <div class="card" style="background:${escapeAttr(s.card_background || "#ffffff")}">
+            <h3 style="font-size:20px;font-weight:800;">${escapeHtml(item?.title || "")}</h3>
+            <p style="color:${escapeAttr(s.description_color || "#64748b")};margin:0;">${escapeHtml(item?.description || "")}</p>
+          </div>
+        `).join("")}
+      </div>
+      ${c.cta_text ? `
+        <div style="text-align:center;margin-top:28px;">
+          <a class="preview-btn" href="${escapeAttr(c.cta_link || "#")}" style="background:${escapeAttr(s.button_color || "#16a34a")};color:${escapeAttr(s.button_text_color || "#ffffff")};">
+            ${escapeHtml(c.cta_text)}
+          </a>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderBeforeAfter(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  return `
+    <div class="container" style="background:${escapeAttr(s.background_color || "#f8fafc")}">
+      <div style="text-align:center;max-width:860px;margin:0 auto 28px;">
+        <h2 style="font-size:clamp(28px,4vw,44px);font-weight:900;color:${escapeAttr(s.headline_color || "#0f172a")};margin-bottom:12px;">
+          ${escapeHtml(c.headline || "")}
+        </h2>
+        <p style="color:${escapeAttr(s.description_color || "#64748b")};font-size:17px;line-height:1.7;">
+          ${escapeHtml(c.description || "")}
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          ${c.before_image ? `<img src="${escapeAttr(c.before_image)}" alt="${escapeAttr(c.before_alt || "Before image")}">` : `<div style="height:320px;border-radius:14px;background:#e2e8f0;"></div>`}
+          <div style="font-weight:800;margin-top:14px;">Before</div>
+        </div>
+        <div class="card">
+          ${c.after_image ? `<img src="${escapeAttr(c.after_image)}" alt="${escapeAttr(c.after_alt || "After image")}">` : `<div style="height:320px;border-radius:14px;background:#e2e8f0;"></div>`}
+          <div style="font-weight:800;margin-top:14px;">After</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderComparison(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  const left = Array.isArray(c.left) ? c.left : [];
+  const right = Array.isArray(c.right) ? c.right : [];
+  return `
+    <div class="container" style="background:${escapeAttr(s.background_color || "#ffffff")}">
+      <div style="text-align:center;max-width:860px;margin:0 auto 28px;">
+        <h2 style="font-size:clamp(28px,4vw,44px);font-weight:900;color:${escapeAttr(s.headline_color || "#0f172a")};margin-bottom:12px;">
+          ${escapeHtml(c.headline || "")}
+        </h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="card compare-col">
+          <h3 style="color:${escapeAttr(s.left_title_color || "#991b1b")};font-size:24px;font-weight:900;">${escapeHtml(c.left_title || "Left")}</h3>
+          ${left.map(item => `<div class="compare-item">✖ ${escapeHtml(item || "")}</div>`).join("")}
+        </div>
+        <div class="card compare-col">
+          <h3 style="color:${escapeAttr(s.right_title_color || "#166534")};font-size:24px;font-weight:900;">${escapeHtml(c.right_title || "Right")}</h3>
+          ${right.map(item => `<div class="compare-item">✔ ${escapeHtml(item || "")}</div>`).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderReviews(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  const items = Array.isArray(c.items) ? c.items : [];
+  return `
+    <div class="container" style="background:${escapeAttr(s.background_color || "#f8fafc")}">
+      <div style="text-align:center;max-width:860px;margin:0 auto 28px;">
+        <h2 style="font-size:clamp(28px,4vw,44px);font-weight:900;color:${escapeAttr(s.headline_color || "#0f172a")};margin-bottom:12px;">
+          ${escapeHtml(c.headline || "")}
+        </h2>
+      </div>
+      <div class="grid grid-3">
+        ${items.map(item => `
+          <div class="card">
+            <div class="review-name">${escapeHtml(item?.name || "")}</div>
+            <div style="color:#64748b;line-height:1.7;">${escapeHtml(item?.text || "")}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderOffer(section){
+  const c = section.content || {};
+  const s = section.styles || {};
+  const features = Array.isArray(c.features) ? c.features : [];
+  return `
+    <div class="container" style="background:${escapeAttr(s.background_color || "#0f172a")};text-align:center;">
+      <div style="max-width:820px;margin:0 auto;">
+        <h2 style="font-size:clamp(30px,5vw,48px);font-weight:900;color:${escapeAttr(s.headline_color || "#ffffff")};margin-bottom:14px;">
+          ${escapeHtml(c.headline || "")}
+        </h2>
+        <p style="color:${escapeAttr(s.subtext_color || "#cbd5e1")};font-size:18px;line-height:1.7;margin-bottom:24px;">
+          ${escapeHtml(c.subtext || "")}
+        </p>
+        <div class="card" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);box-shadow:none;">
+          ${features.map(item => `
+            <div style="padding:10px 0;color:${escapeAttr(s.feature_text_color || "#e2e8f0")};border-bottom:1px solid rgba(255,255,255,.08);">
+              ✔ ${escapeHtml(item || "")}
+            </div>
+          `).join("")}
+        </div>
+        ${c.cta_text ? `
+          <div style="margin-top:26px;">
+            <a class="preview-btn" href="${escapeAttr(c.cta_link || "#")}" style="background:${escapeAttr(s.button_color || "#16a34a")};color:${escapeAttr(s.button_text_color || "#ffffff")};">
+              ${escapeHtml(c.cta_text)}
+            </a>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderUnknownSection(section){
+  return `
+    <div class="container">
+      <div class="card">
+        <h3>Unknown section type: ${escapeHtml(section.section_type || "")}</h3>
+        <p class="muted">This section type does not have a preview renderer yet.</p>
+      </div>
+    </div>
+  `;
+}
+
+function hexToSoft(hex){
+  const h = String(hex || "").replace("#", "");
+  if(h.length !== 6) return "#ecfdf5";
+  const r = parseInt(h.substring(0,2),16);
+  const g = parseInt(h.substring(2,4),16);
+  const b = parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},0.12)`;
+}
+
+function escapeHtml(value){
+  return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+function escapeAttr(value){
+  return escapeHtml(value);
+}
+
+(async function init(){
+  updateUrlPreview();
+  await loadPages();
+})();
+</script>
+
+</body>
+</html>
