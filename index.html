@@ -496,11 +496,13 @@ const defaultSectionContent = {
       "Creates more waste"
     ],
     right: [
-      "Reusable and durable",
-      "Streak free finish",
-      "Grabs dirt and moisture fast"
-    ]
-  },
+    "Reusable and durable",
+    "Streak free finish",
+    "Grabs dirt and moisture fast"
+  ],
+  cta_text: "",
+  cta_link: ""
+},
   reviews: {
     headline: "WHAT PEOPLE ARE SAYING",
     items: [
@@ -1205,6 +1207,39 @@ function buildDynamicFields(section){
   renderObjectFields(contentGroup, currentContentState, "content", [], currentContentState);
   renderObjectFields(stylesGroup, currentStylesState, "styles", [], currentStylesState);
 
+if (section.type === "comparison") {
+  const group = createFieldWrapper("Comparison CTA");
+
+  const label1 = document.createElement("div");
+  label1.className = "label";
+  label1.innerText = "CTA Text";
+
+  const input1 = document.createElement("input");
+  input1.value = currentContentState.cta_text || "";
+  input1.oninput = (e) => {
+    currentContentState.cta_text = e.target.value;
+    syncJsonEditors();
+  };
+
+  const label2 = document.createElement("div");
+  label2.className = "label";
+  label2.innerText = "CTA Link";
+
+  const input2 = document.createElement("input");
+  input2.value = currentContentState.cta_link || "";
+  input2.oninput = (e) => {
+    currentContentState.cta_link = e.target.value;
+    syncJsonEditors();
+  };
+
+  group.appendChild(label1);
+  group.appendChild(input1);
+  group.appendChild(label2);
+  group.appendChild(input2);
+
+  container.appendChild(group);
+}
+  
   syncJsonEditors();
 }
 
