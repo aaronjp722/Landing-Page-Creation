@@ -504,13 +504,16 @@ const defaultSectionContent = {
   cta_link: ""
 },
   reviews: {
-    headline: "WHAT PEOPLE ARE SAYING",
-    items: [
-      { name: "Ashley", text: "These worked way better than the paper towels I was using before." },
-      { name: "Jordan", text: "I finally got my mirrors clean without streaks everywhere." },
-      { name: "Taylor", text: "Easy to use, reusable, and makes cleaning quicker." }
-    ]
-  },
+  headline: "WHAT PEOPLE ARE SAYING",
+  items: [
+    { name: "Ashley", text: "These worked way better than the paper towels I was using before." },
+    { name: "Jordan", text: "I finally got my mirrors clean without streaks everywhere." },
+    { name: "Taylor", text: "Easy to use, reusable, and makes cleaning quicker." }
+  ],
+  image_url: "",
+  cta_text: "",
+  cta_link: ""
+},
   offer: {
     headline: "GET THE CLOTHS CLEANERS USE",
     subtext: "Grab the microfiber cloths that help cut down on effort and leave a cleaner finish.",
@@ -1206,6 +1209,88 @@ function buildDynamicFields(section){
 
   renderObjectFields(contentGroup, currentContentState, "content", [], currentContentState);
   renderObjectFields(stylesGroup, currentStylesState, "styles", [], currentStylesState);
+
+  if (section.type === "reviews") {
+  const group = createFieldWrapper("Testimonial Controls");
+
+  const labelImg = document.createElement("div");
+  labelImg.className = "label";
+  labelImg.innerText = "Image URL";
+
+  const inputImg = document.createElement("input");
+  inputImg.value = currentContentState.image_url || "";
+  inputImg.placeholder = "https://...";
+  inputImg.oninput = (e) => {
+    currentContentState.image_url = e.target.value;
+    syncJsonEditors();
+  };
+
+  const uploadLabel = document.createElement("div");
+  uploadLabel.className = "label";
+  uploadLabel.innerText = "Upload Image";
+
+  const uploadInput = document.createElement("input");
+  uploadInput.type = "file";
+
+  uploadInput.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fileName = Date.now() + "-" + file.name;
+
+    const { error } = await sb.storage
+      .from("images")
+      .upload(fileName, file);
+
+    if (error) {
+      alert("Upload failed");
+      return;
+    }
+
+    const { data } = sb.storage
+      .from("images")
+      .getPublicUrl(fileName);
+
+    currentContentState.image_url = data.publicUrl;
+    inputImg.value = data.publicUrl;
+
+    syncJsonEditors();
+  };
+
+  const labelCTA = document.createElement("div");
+  labelCTA.className = "label";
+  labelCTA.innerText = "CTA Text";
+
+  const inputCTA = document.createElement("input");
+  inputCTA.value = currentContentState.cta_text || "";
+  inputCTA.oninput = (e) => {
+    currentContentState.cta_text = e.target.value;
+    syncJsonEditors();
+  };
+
+  const labelLink = document.createElement("div");
+  labelLink.className = "label";
+  labelLink.innerText = "CTA Link";
+
+  const inputLink = document.createElement("input");
+  inputLink.value = currentContentState.cta_link || "";
+  inputLink.placeholder = "https://...";
+  inputLink.oninput = (e) => {
+    currentContentState.cta_link = e.target.value;
+    syncJsonEditors();
+  };
+
+  group.appendChild(labelImg);
+  group.appendChild(inputImg);
+  group.appendChild(uploadLabel);
+  group.appendChild(uploadInput);
+  group.appendChild(labelCTA);
+  group.appendChild(inputCTA);
+  group.appendChild(labelLink);
+  group.appendChild(inputLink);
+
+  container.appendChild(group);
+}
 
 if (section.type === "comparison") {
   const group = createFieldWrapper("Comparison CTA");
