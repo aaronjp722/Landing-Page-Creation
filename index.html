@@ -421,6 +421,7 @@ hr{
         <button class="btn-secondary" onclick="formatEditors()">Format JSON</button>
         <button class="btn-danger" onclick="deleteSection()">Delete Section</button>
       </div>
+      <button class="btn" style="margin-top:10px;" onclick="createWeblink()">Create Weblink</button>
     </div>
   </div>
 
@@ -1955,6 +1956,39 @@ function escapeAttr(value){
   updateUrlPreview();
   await loadPages();
 })();
+
+  async function createWeblink(){
+  if(!currentPage){
+    safeAlert("Load a page first");
+    return;
+  }
+
+  const payload = {
+    id: currentPage.id,
+    title: currentPage.title,
+    slug: currentPage.slug,
+    url: currentPage.full_url
+  };
+
+  try{
+    const res = await fetch("https://hook.us1.make.com/jp52ldwneaaygfzya6lbesyu31qgtirm", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if(!res.ok){
+      throw new Error("Webhook failed");
+    }
+
+    safeAlert("Weblink sent successfully");
+  } catch(err){
+    console.error(err);
+    safeAlert("Failed to send weblink");
+  }
+}
 </script>
 
 </body>
